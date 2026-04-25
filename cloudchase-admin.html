@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CloudChase Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="cloudchase-admin.css">
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside id="sidebar">
+  <div class="sidebar-logo">
+    <div class="brand">CLOUD<span>CHASE</span></div>
+    <div class="tag">ADMIN PANEL v1.0</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Overview</div>
+    <div class="nav-item active" onclick="showPage('dashboard',this)">
+      <span class="icon">📊</span> Dashboard
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Operations</div>
+    <div class="nav-item" onclick="showPage('orders',this)" id="nav-orders">
+      <span class="icon">📦</span> Orders
+      <span class="nav-badge" id="pending-badge">3</span>
+    </div>
+    <div class="nav-item" onclick="showPage('products',this)">
+      <span class="icon">🛍️</span> Products
+    </div>
+    <div class="nav-item" onclick="showPage('inventory',this)">
+      <span class="icon">📋</span> Inventory
+      <span class="nav-badge warn" id="lowstock-badge">2</span>
+    </div>
+    <div class="nav-item" onclick="showPage('customers',this)">
+      <span class="icon">👥</span> Customers
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Store</div>
+    <div class="nav-item" onclick="showPage('promotions',this)">
+      <span class="icon">🏷️</span> Promotions
+    </div>
+    <div class="nav-item" onclick="showPage('reports',this)">
+      <span class="icon">📈</span> Reports
+    </div>
+    <div class="nav-item" onclick="showPage('settings',this)">
+      <span class="icon">⚙️</span> Settings
+    </div>
+  </div>
+
+  <div class="sidebar-bottom">
+    <div class="admin-chip">
+      <div class="admin-avatar">A</div>
+      <div>
+        <div class="admin-name">Admin</div>
+        <div class="admin-role">OWNER</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div id="main">
+  <div id="sync-status-bar"><span class="sync-dot"></span> LIVE SYNC ON · Loading orders...</div>
+  <div id="topbar">
+    <span class="topbar-title" id="topbar-title">DASHBOARD</span>
+    <span class="topbar-subtitle" id="topbar-sub">Welcome back, Admin</span>
+    <div class="topbar-actions">
+      <div class="status-dot"></div>
+      <span class="status-label">STORE LIVE</span>
+      <button class="btn btn-primary btn-sm" onclick="showToast('Feature coming soon!','warn')">+ Add Product</button>
+    </div>
+  </div>
+
+  <!-- DASHBOARD PAGE -->
+  <div class="page active" id="page-dashboard">
+    <div class="stats-row">
+      <div class="stat-card green">
+        <div class="stat-label">Today's Revenue</div>
+        <div class="stat-value green">₱4,820</div>
+        <div class="stat-change"><span class="up">↑ 18%</span> vs yesterday</div>
+      </div>
+      <div class="stat-card yellow">
+        <div class="stat-label">Pending Orders</div>
+        <div class="stat-value yellow" id="dash-pending">3</div>
+        <div class="stat-change">Needs attention</div>
+      </div>
+      <div class="stat-card blue">
+        <div class="stat-label">Total Orders</div>
+        <div class="stat-value blue">127</div>
+        <div class="stat-change"><span class="up">↑ 5</span> this week</div>
+      </div>
+      <div class="stat-card red">
+        <div class="stat-label">Low Stock Items</div>
+        <div class="stat-value red">2</div>
+        <div class="stat-change">Action required</div>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <!-- Recent Orders -->
+      <div class="card">
+        <div class="section-header">
+          <div class="section-title">RECENT ORDERS</div>
+          <span class="section-action" onclick="showPage('orders',document.querySelector('[onclick*=orders]'))">View All →</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Customer</th>
+                <th>Amount</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="dash-orders-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Revenue + Top Products -->
+      <div class="flex-col-gap-14">
+        <div class="card">
+          <div class="section-header">
+            <div class="section-title">REVENUE (7 DAYS)</div>
+          </div>
+          <div class="rev-chart" id="rev-chart"></div>
+        </div>
+        <div class="card">
+          <div class="section-header">
+            <div class="section-title">TOP CATEGORIES</div>
+          </div>
+          <div class="bar-chart">
+            <div class="bar-row"><span class="bar-label">Devices</span><div class="bar-track"><div class="bar-fill bar-w-78"></div></div><span class="bar-value">₱12.4k</span></div>
+            <div class="bar-row"><span class="bar-label">Pod Sys.</span><div class="bar-track"><div class="bar-fill info bar-w-55"></div></div><span class="bar-value">₱8.7k</span></div>
+            <div class="bar-row"><span class="bar-label">E-Liquids</span><div class="bar-track"><div class="bar-fill warn bar-w-40"></div></div><span class="bar-value">₱6.3k</span></div>
+            <div class="bar-row"><span class="bar-label">Coils</span><div class="bar-track"><div class="bar-fill bar-w-20"></div></div><span class="bar-value">₱3.1k</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Low Stock Alert -->
+    <div class="card card-warn-border">
+      <div class="section-header">
+        <div class="section-title-warn">⚠ LOW STOCK ALERTS</div>
+        <span class="section-action" onclick="showPage('inventory',document.querySelector('[onclick*=inventory]'))">Manage →</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Product</th><th>SKU</th><th>Stock</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><div class="product-thumb"><div class="thumb-img">💨</div><div><div class="thumb-name">SMOK RPM 5 Pro</div></div></div></td>
+              <td><span class="text-mono-xs">DEV-001</span></td>
+              <td><span class="badge low-stock">3 left</span></td>
+              <td><button class="btn btn-warn btn-xs" onclick="showToast('Restock request sent!','warn')">Restock</button></td>
+            </tr>
+            <tr>
+              <td><div class="product-thumb"><div class="thumb-img">🧪</div><div><div class="thumb-name">Naked 100 Lava Flow</div></div></div></td>
+              <td><span class="text-mono-xs">JUI-044</span></td>
+              <td><span class="badge low-stock">2 left</span></td>
+              <td><button class="btn btn-warn btn-xs" onclick="showToast('Restock request sent!','warn')">Restock</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ORDERS PAGE -->
+  <div class="page" id="page-orders">
+    <div class="filter-bar">
+      <input type="text" class="search-input" placeholder="🔍  Search order ID or customer..." oninput="filterOrders(this.value)" aria-label="Search orders">
+      <select class="filter-select" title="Filter by status" onchange="filterOrdersByStatus(this.value)">
+        <option value="all">All Status</option>
+        <option value="pending">Pending</option>
+        <option value="processing">Processing</option>
+        <option value="shipped">Shipped</option>
+        <option value="delivered">Delivered</option>
+        <option value="cancelled">Cancelled</option>
+      </select>
+      <select class="filter-select" title="Filter by payment" onchange="showToast('Filter applied')">
+        <option value="all">All Payments</option>
+        <option value="cod">COD</option>
+        <option value="gcash">GCash</option>
+        <option value="card">Card</option>
+        <option value="maya">Maya</option>
+      </select>
+      <button class="btn btn-ghost btn-sm" onclick="showToast('Exported to CSV!')">↓ Export</button>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Customer</th>
+              <th>Date</th>
+              <th>Items</th>
+              <th>Total</th>
+              <th>Payment</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="orders-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRODUCTS PAGE -->
+  <div class="page" id="page-products">
+    <div class="filter-bar">
+      <input type="text" class="search-input" placeholder="🔍  Search products..." aria-label="Search products">
+      <select class="filter-select" title="Filter by category">
+        <option>All Categories</option>
+        <option>Devices</option>
+        <option>Pod Systems</option>
+        <option>E-Liquids</option>
+        <option>Coils</option>
+        <option>Accessories</option>
+      </select>
+      <button class="btn btn-primary btn-sm" onclick="openAddProduct()">+ Add Product</button>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Category</th>
+              <th>Price</th>
+              <th>Stock</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="products-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- INVENTORY PAGE -->
+  <div class="page" id="page-inventory">
+    <div class="mini-stats">
+      <div class="mini-stat"><div class="val accent">48</div><div class="lbl">Total Products</div></div>
+      <div class="mini-stat"><div class="val warn">2</div><div class="lbl">Low Stock</div></div>
+      <div class="mini-stat"><div class="val danger">0</div><div class="lbl">Out of Stock</div></div>
+    </div>
+    <div class="filter-bar">
+      <input type="text" class="search-input" placeholder="🔍  Search inventory..." aria-label="Search inventory">
+      <select class="filter-select" title="Filter stock level">
+        <option>All Stock Levels</option>
+        <option>Low Stock (&lt;5)</option>
+        <option>In Stock</option>
+        <option>Out of Stock</option>
+      </select>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Product</th><th>SKU</th><th>Category</th><th>Stock</th><th>Status</th><th>Adjust</th></tr>
+          </thead>
+          <tbody id="inventory-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOMERS PAGE -->
+  <div class="page" id="page-customers">
+    <div class="filter-bar">
+      <input type="text" class="search-input" placeholder="🔍  Search customers..." aria-label="Search customers">
+      <button class="btn btn-ghost btn-sm" onclick="showToast('Exported to CSV!')">↓ Export</button>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Customer</th><th>Email</th><th>Phone</th><th>Orders</th><th>Total Spent</th><th>Joined</th></tr>
+          </thead>
+          <tbody id="customers-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROMOTIONS PAGE -->
+  <div class="page" id="page-promotions">
+    <div class="filter-bar">
+      <button class="btn btn-primary btn-sm" onclick="showToast('Promo code feature coming soon!')">+ New Promo Code</button>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Code</th><th>Type</th><th>Discount</th><th>Used</th><th>Expires</th><th>Status</th><th>Actions</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="promo-code-active">CLOUD15</span></td>
+              <td>Percentage</td>
+              <td>15% off</td>
+              <td>42 times</td>
+              <td class="promo-date">2025-12-31</td>
+              <td><span class="badge shipped">Active</span></td>
+              <td><button class="btn btn-ghost btn-xs" onclick="showToast('Promo code copied!')">Edit</button></td>
+            </tr>
+            <tr>
+              <td><span class="promo-code-active">WELCOME10</span></td>
+              <td>Percentage</td>
+              <td>10% off</td>
+              <td>18 times</td>
+              <td class="promo-date">2025-12-31</td>
+              <td><span class="badge shipped">Active</span></td>
+              <td><button class="btn btn-ghost btn-xs" onclick="showToast('Promo code copied!')">Edit</button></td>
+            </tr>
+            <tr>
+              <td><span class="promo-code-expired">FLASH50</span></td>
+              <td>Fixed Amount</td>
+              <td>₱50 off</td>
+              <td>91 times</td>
+              <td class="promo-date">2025-03-31</td>
+              <td><span class="badge cancelled">Expired</span></td>
+              <td><button class="btn btn-ghost btn-xs">Edit</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- REPORTS PAGE -->
+  <div class="page" id="page-reports">
+    <div class="stats-row">
+      <div class="stat-card green">
+        <div class="stat-label">Total Revenue</div>
+        <div class="stat-value green">₱84,320</div>
+        <div class="stat-change">All time</div>
+      </div>
+      <div class="stat-card blue">
+        <div class="stat-label">Total Orders</div>
+        <div class="stat-value blue">127</div>
+        <div class="stat-change">All time</div>
+      </div>
+      <div class="stat-card yellow">
+        <div class="stat-label">Avg. Order Value</div>
+        <div class="stat-value yellow">₱664</div>
+        <div class="stat-change">Per order</div>
+      </div>
+      <div class="stat-card red">
+        <div class="stat-label">Cancelled Orders</div>
+        <div class="stat-value red">8</div>
+        <div class="stat-change">6.3% rate</div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="section-header"><div class="section-title">REVENUE BY CATEGORY</div></div>
+        <div class="bar-chart">
+          <div class="bar-row"><span class="bar-label">Devices</span><div class="bar-track"><div class="bar-fill bar-w-82"></div></div><span class="bar-value">₱28.4k</span></div>
+          <div class="bar-row"><span class="bar-label">Pod Sys.</span><div class="bar-track"><div class="bar-fill info bar-w-58"></div></div><span class="bar-value">₱20.1k</span></div>
+          <div class="bar-row"><span class="bar-label">E-Liquids</span><div class="bar-track"><div class="bar-fill warn bar-w-42"></div></div><span class="bar-value">₱14.6k</span></div>
+          <div class="bar-row"><span class="bar-label">Coils</span><div class="bar-track"><div class="bar-fill bar-w-26"></div></div><span class="bar-value">₱9.0k</span></div>
+          <div class="bar-row"><span class="bar-label">Accessory</span><div class="bar-track"><div class="bar-fill info bar-w-18"></div></div><span class="bar-value">₱6.2k</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-header"><div class="section-title">PAYMENT METHODS</div></div>
+        <div class="bar-chart">
+          <div class="bar-row"><span class="bar-label">COD</span><div class="bar-track"><div class="bar-fill warn bar-w-65"></div></div><span class="bar-value">65%</span></div>
+          <div class="bar-row"><span class="bar-label">GCash</span><div class="bar-track"><div class="bar-fill bar-w-22"></div></div><span class="bar-value">22%</span></div>
+          <div class="bar-row"><span class="bar-label">Maya</span><div class="bar-track"><div class="bar-fill info bar-w-9"></div></div><span class="bar-value">9%</span></div>
+          <div class="bar-row"><span class="bar-label">Card</span><div class="bar-track"><div class="bar-fill bar-w-4"></div></div><span class="bar-value">4%</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS PAGE -->
+  <div class="page" id="page-settings">
+    <div class="grid-2">
+      <div class="card">
+        <div class="section-title section-title-spaced">STORE INFORMATION</div>
+        <div class="form-group"><label for="set-name">Store Name</label><input class="form-input" id="set-name" value="CloudChase Vape Shop"></div>
+        <div class="form-group"><label for="set-email">Contact Email</label><input class="form-input" id="set-email" value="hello@cloudchase.ph"></div>
+        <div class="form-group"><label for="set-phone">Contact Phone</label><input class="form-input" id="set-phone" value="+63 9XX XXX XXXX"></div>
+        <div class="form-group"><label for="set-addr">Address</label><input class="form-input" id="set-addr" value="Cagayan de Oro, Philippines"></div>
+        <button class="btn btn-primary" onclick="showToast('Store settings saved!')">Save Changes</button>
+      </div>
+      <div class="card">
+        <div class="section-title section-title-spaced">SHIPPING SETTINGS</div>
+        <div class="form-group"><label for="set-ship">Base Shipping Fee (₱)</label><input class="form-input" id="set-ship" value="50"></div>
+        <div class="form-group"><label for="set-free">Free Shipping Threshold (₱)</label><input class="form-input" id="set-free" value="1500"></div>
+        <div class="form-group"><label for="set-eta">Estimated Delivery (days)</label><input class="form-input" id="set-eta" value="3-5"></div>
+        <button class="btn btn-primary" onclick="showToast('Shipping settings saved!')">Save Changes</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ORDER DETAIL MODAL -->
+<div class="modal-overlay" id="order-modal">
+  <div class="modal modal-wide">
+    <button class="modal-close" onclick="closeOrderModal()">✕</button>
+    <div class="modal-title" id="modal-order-id">#CC-000000</div>
+    <div class="modal-subtitle" id="modal-order-date">Placed on —</div>
+    <div id="modal-order-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeOrderModal()">Close</button>
+      <button class="btn btn-primary" onclick="showToast('Order updated!');closeOrderModal()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD PRODUCT MODAL -->
+<div class="modal-overlay" id="product-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="document.getElementById('product-modal').classList.remove('open')">✕</button>
+    <div class="modal-title">Add New Product</div>
+    <div class="modal-subtitle">Fill in product details to add to the store</div>
+    <div class="form-group"><label for="p-name">Product Name</label><input class="form-input" id="p-name" placeholder="e.g. SMOK RPM 5 Pro"></div>
+    <div class="form-row">
+      <div class="form-group"><label for="p-price">Price (₱)</label><input class="form-input" id="p-price" type="number" placeholder="0.00"></div>
+      <div class="form-group"><label for="p-stock">Initial Stock</label><input class="form-input" id="p-stock" type="number" placeholder="0"></div>
+    </div>
+    <div class="form-group">
+      <label for="p-cat">Category</label>
+      <select class="form-input" id="p-cat" title="Product category">
+        <option>Devices</option><option>Pod Systems</option><option>E-Liquids</option><option>Coils</option><option>Accessories</option>
+      </select>
+    </div>
+    <div class="form-group"><label for="p-desc">Description</label><textarea class="form-input form-textarea" id="p-desc" placeholder="Product description..."></textarea></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="document.getElementById('product-modal').classList.remove('open')">Cancel</button>
+      <button class="btn btn-primary" onclick="addProduct()">Add Product</button>
+    </div>
+  </div>
+</div>
+
+<!-- INVENTORY ADJUST MODAL -->
+<div class="modal-overlay" id="inv-modal">
+  <div class="modal modal-narrow">
+    <button class="modal-close" onclick="document.getElementById('inv-modal').classList.remove('open')">✕</button>
+    <div class="modal-title">Adjust Stock</div>
+    <div class="modal-subtitle" id="inv-modal-name">Product name</div>
+    <div class="form-group"><label for="inv-adj-type">Adjustment Type</label>
+      <select class="form-input" id="inv-adj-type" title="Stock adjustment type">
+        <option value="add">Add Stock (Restock)</option>
+        <option value="remove">Remove Stock (Damage/Loss)</option>
+        <option value="set">Set Exact Quantity</option>
+      </select>
+    </div>
+    <div class="form-group"><label for="inv-qty">Quantity</label><input class="form-input" id="inv-qty" type="number" min="0" placeholder="0"></div>
+    <div class="form-group"><label for="inv-note">Note (optional)</label><input class="form-input" id="inv-note" placeholder="e.g. New shipment from supplier"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="document.getElementById('inv-modal').classList.remove('open')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveStockAdjust()">Save Adjustment</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="cloudchase-admin.js" defer></script>
+</body>
+</html>
